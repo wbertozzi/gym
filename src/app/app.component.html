@@ -1,0 +1,91 @@
+<div class="app-shell">
+  <header class="topbar">
+    <div class="container app-container d-flex align-items-center justify-content-between py-3">
+      <div class="brand d-flex align-items-center gap-2">
+        <div class="brand-mark"><i class="bi bi-activity"></i> G</div>
+        <div><div class="brand-name">GYM<span>TRACK</span></div><div class="brand-caption">TU PROGRESO, REGISTRO A REGISTRO</div></div>
+      </div>
+      <span class="local-pill"><span></span> Datos guardados en este dispositivo</span>
+    </div>
+  </header>
+
+  <main class="container app-container py-4 py-lg-5">
+    <section class="hero mb-4">
+      <div><div class="eyebrow">SEGUIMIENTO PERSONAL</div><h1>Entrená. Registrá.<br><span>Superate.</span></h1>
+        <p class="text-secondary mb-0">Tu historial de fuerza y repeticiones, en un solo lugar.</p></div>
+      <div class="hero-icon"><i class="bi bi-bar-chart-line"></i></div>
+    </section>
+
+    <div class="nav-tabs-custom mb-4">
+      <button [class.active]="activeTab==='dashboard'" (click)="setTab('dashboard')"><i class="bi bi-grid"></i><span>Resumen</span></button>
+      <button [class.active]="activeTab==='register'" (click)="setTab('register')"><i class="bi bi-plus-circle"></i><span>Registrar</span></button>
+      <button [class.active]="activeTab==='history'" (click)="setTab('history')"><i class="bi bi-clock-history"></i><span>Historial</span></button>
+      <button [class.active]="activeTab==='progress'" (click)="setTab('progress')"><i class="bi bi-graph-up-arrow"></i><span>Progreso</span></button>
+    </div>
+
+    <div *ngIf="message" class="alert-toast">{{ message }}</div>
+
+    <section *ngIf="activeTab==='dashboard'">
+      <div class="section-heading"><div><div class="eyebrow">VISTA GENERAL</div><h2>Tu actividad</h2></div>
+        <button class="btn btn-success" (click)="resetForm();setTab('register')"><i class="bi bi-plus-lg me-1"></i> Nuevo registro</button></div>
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-4"><div class="stat-card"><div class="stat-icon mint"><i class="bi bi-calendar-check"></i></div><div class="stat-label">DÍAS ENTRENADOS</div><div class="stat-value">{{ totalSessions }}</div><div class="stat-note">Fechas con actividad</div></div></div>
+        <div class="col-6 col-lg-4"><div class="stat-card"><div class="stat-icon blue"><i class="bi bi-list-check"></i></div><div class="stat-label">EJERCICIOS REGISTRADOS</div><div class="stat-value">{{ totalExercises }}</div><div class="stat-note">Registros guardados</div></div></div>
+        <div class="col-12 col-lg-4"><div class="stat-card"><div class="stat-icon purple"><i class="bi bi-lightning-charge"></i></div><div class="stat-label">VOLUMEN ACUMULADO</div><div class="stat-value">{{ formatNumber(totalVolume) }}<small> kg</small></div><div class="stat-note">Repeticiones × peso</div></div></div>
+      </div>
+      <div class="section-heading mt-4"><div><div class="eyebrow">ÚLTIMOS MOVIMIENTOS</div><h2>Actividad reciente</h2></div><button class="btn btn-outline-light btn-sm" (click)="setTab('history')">Ver historial <i class="bi bi-arrow-right ms-1"></i></button></div>
+      <div class="card p-3 p-md-4">
+        <div *ngIf="recentEntries.length===0" class="empty-state"><i class="bi bi-clipboard2-pulse"></i><h3>Todavía no hay registros</h3><p>Guardá tu primer ejercicio para empezar a medir tu evolución.</p><button class="btn btn-success" (click)="setTab('register')">Registrar entrenamiento</button></div>
+        <div *ngFor="let entry of recentEntries; trackBy: trackById" class="recent-row">
+          <div class="exercise-avatar"><i class="bi bi-barbell"></i></div><div class="flex-grow-1 min-w-0"><div class="fw-semibold text-truncate">{{ entry.exercise }}</div><div class="small text-secondary">{{ entry.muscle }} · {{ formatDate(entry.date) }}</div></div>
+          <div class="text-end"><div class="fw-semibold">{{ entry.sets[0].weight }} kg</div><div class="small text-secondary">{{ entry.sets[0].reps }} reps · S1</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section *ngIf="activeTab==='register'">
+      <div class="section-heading"><div><div class="eyebrow">CARGA DE DATOS</div><h2>{{ editingId ? 'Editar registro' : 'Nuevo ejercicio' }}</h2></div><span class="step-pill">3 SERIES</span></div>
+      <div class="card p-3 p-md-4">
+        <div class="row g-3 mb-4">
+          <div class="col-md-4"><label class="form-label">Fecha</label><input class="form-control" type="date" [(ngModel)]="selectedDate"></div>
+          <div class="col-md-4"><label class="form-label">Grupo muscular</label><select class="form-select" [(ngModel)]="selectedMuscle"><option *ngFor="let muscle of muscles" [value]="muscle">{{ muscle }}</option></select></div>
+          <div class="col-md-4"><label class="form-label">Ejercicio</label><input class="form-control" type="text" maxlength="80" placeholder="Ej. Press de banca" [(ngModel)]="exercise"></div>
+        </div>
+        <div class="sets-header"><div><div class="eyebrow">DETALLE DEL EJERCICIO</div><h3>Series realizadas</h3></div><span class="text-secondary small">Peso en kilogramos</span></div>
+        <div class="set-grid set-grid-head"><span>SERIE</span><span>REPETICIONES</span><span>PESO (KG)</span></div>
+        <div class="set-grid set-row" *ngFor="let set of sets; let i=index"><div class="set-number">{{ i+1 }}</div><input class="form-control" type="number" min="0" max="999" step="1" [(ngModel)]="set.reps" aria-label="Repeticiones"><input class="form-control" type="number" min="0" max="999" step="0.5" [(ngModel)]="set.weight" aria-label="Peso en kilogramos"></div>
+        <div class="mt-4"><label class="form-label">Notas <span class="text-secondary">(opcional)</span></label><textarea class="form-control" rows="2" maxlength="300" placeholder="Sensaciones, técnica, observaciones..." [(ngModel)]="notes"></textarea></div>
+        <div class="d-flex flex-wrap gap-2 justify-content-end mt-4"><button *ngIf="editingId" class="btn btn-outline-light" (click)="resetForm()">Cancelar edición</button><button class="btn btn-success px-4" (click)="saveEntry()"><i class="bi bi-check2 me-1"></i>{{ editingId ? 'Guardar cambios' : 'Guardar ejercicio' }}</button></div>
+      </div>
+      <p class="form-hint mt-3"><i class="bi bi-info-circle me-1"></i> Cada registro corresponde a un ejercicio con tres series. Si hacés más ejercicios, cargá un registro por cada uno.</p>
+    </section>
+
+    <section *ngIf="activeTab==='history'">
+      <div class="section-heading"><div><div class="eyebrow">TODOS TUS REGISTROS</div><h2>Historial</h2></div><button class="btn btn-success" (click)="resetForm();setTab('register')"><i class="bi bi-plus-lg me-1"></i> Agregar</button></div>
+      <div class="card p-3 mb-3"><div class="row g-2"><div class="col-md-5"><label class="form-label small">Filtrar por músculo</label><select class="form-select" [(ngModel)]="filterMuscle"><option value="">Todos</option><option *ngFor="let muscle of muscles" [value]="muscle">{{ muscle }}</option></select></div><div class="col-md-7"><label class="form-label small">Buscar ejercicio</label><input class="form-control" placeholder="Escribí el nombre..." [(ngModel)]="filterExercise"></div></div></div>
+      <div class="card p-3 p-md-4">
+        <div *ngIf="filteredEntries.length===0" class="empty-state"><i class="bi bi-search"></i><h3>No hay resultados</h3><p>No se encontraron registros con esos filtros.</p></div>
+        <div class="history-item" *ngFor="let entry of filteredEntries; trackBy: trackById">
+          <div class="d-flex justify-content-between align-items-start gap-2"><div><span class="badge badge-soft mb-2">{{ entry.muscle }}</span><h3 class="history-title">{{ entry.exercise }}</h3><div class="small text-secondary">{{ formatDate(entry.date) }}</div></div><div class="d-flex gap-1"><button class="icon-btn" title="Editar" (click)="editEntry(entry)"><i class="bi bi-pencil"></i></button><button class="icon-btn danger" title="Eliminar" (click)="deleteEntry(entry)"><i class="bi bi-trash3"></i></button></div></div>
+          <div class="table-responsive mt-3"><table class="table table-sm align-middle mb-1"><thead><tr><th>Serie</th><th>Repeticiones</th><th>Peso</th></tr></thead><tbody><tr *ngFor="let set of entry.sets; let i=index"><td>{{ i+1 }}</td><td>{{ set.reps }}</td><td>{{ formatNumber(set.weight) }} kg</td></tr></tbody></table></div>
+          <p *ngIf="entry.notes" class="small text-secondary mb-0 mt-2"><i class="bi bi-chat-left-text me-1"></i>{{ entry.notes }}</p>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-2 mt-3"><button class="btn btn-outline-light btn-sm" (click)="storageExport()"><i class="bi bi-download me-1"></i> Exportar respaldo</button><label class="btn btn-outline-light btn-sm mb-0"><i class="bi bi-upload me-1"></i> Importar respaldo<input type="file" accept="application/json,.json" hidden (change)="importBackup($event)"></label></div>
+    </section>
+
+    <section *ngIf="activeTab==='progress'">
+      <div class="section-heading"><div><div class="eyebrow">EVOLUCIÓN EN EL TIEMPO</div><h2>Tu progreso</h2></div></div>
+      <div class="card p-3 p-md-4 mb-3">
+        <div class="row g-3 mb-3"><div class="col-md-5"><label class="form-label">Grupo muscular</label><select class="form-select" [(ngModel)]="progressMuscle" (ngModelChange)="onProgressMuscleChange()"><option value="">Todos los músculos</option><option *ngFor="let muscle of muscles" [value]="muscle">{{ muscle }}</option></select></div><div class="col-md-7"><label class="form-label">Ejercicio</label><select class="form-select" [(ngModel)]="progressExercise" (ngModelChange)="updateChart()"><option value="">Seleccioná un ejercicio</option><option *ngFor="let name of exerciseOptions" [value]="name">{{ name }}</option></select></div></div>
+        <div class="metric-switch"><button [class.active]="chartMetric==='weight'" (click)="chartMetric='weight';updateChart()">Peso (kg)</button><button [class.active]="chartMetric==='reps'" (click)="chartMetric='reps';updateChart()">Repeticiones</button></div>
+        <div class="chart-wrap" *ngIf="progressExercise && progressEntries.length"><canvas #progressChart></canvas></div>
+        <div *ngIf="!progressExercise || !progressEntries.length" class="empty-state compact"><i class="bi bi-graph-up"></i><h3>Sin datos suficientes</h3><p>Elegí un ejercicio que ya hayas registrado para ver su evolución.</p></div>
+      </div>
+      <div class="row g-3 mb-3" *ngIf="progressExercise && progressEntries.length"><div class="col-6"><div class="stat-card"><div class="stat-label">MAYOR PESO REGISTRADO</div><div class="stat-value">{{ formatNumber(bestWeight) }}<small> kg</small></div></div></div><div class="col-6"><div class="stat-card"><div class="stat-label">MÁS REPETICIONES EN UNA SERIE</div><div class="stat-value">{{ bestReps }}</div></div></div></div>
+      <div class="card p-3" *ngIf="progressExercise && progressEntries.length"><h3 class="subheading">Detalle por entrenamiento</h3><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Fecha</th><th>Serie 1</th><th>Serie 2</th><th>Serie 3</th></tr></thead><tbody><tr *ngFor="let entry of progressEntries"><td>{{ formatDate(entry.date) }}</td><td>{{ entry.sets[0].reps }} × {{ entry.sets[0].weight }} kg</td><td>{{ entry.sets[1].reps }} × {{ entry.sets[1].weight }} kg</td><td>{{ entry.sets[2].reps }} × {{ entry.sets[2].weight }} kg</td></tr></tbody></table></div></div>
+    </section>
+
+    <footer class="app-footer"><span>GYMTRACK · Seguimiento personal</span><span>Almacenamiento local · Sin cuenta</span></footer>
+  </main>
+</div>

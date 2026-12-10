@@ -1,0 +1,13 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b1220; color: #e7edf7; font-family: 'DM Sans', sans-serif; }
+.form-control, .form-select { background-color: #111c2e; color: #e7edf7; border-color: #29374c; }
+.form-control:focus, .form-select:focus { background-color: #111c2e; color: #fff; border-color: #54d6a0; box-shadow: 0 0 0 .2rem rgba(84,214,160,.14); }
+.form-control::placeholder { color: #8190a6; }
+.btn-success { --bs-btn-bg: #36c98b; --bs-btn-border-color: #36c98b; --bs-btn-hover-bg: #27ae76; --bs-btn-hover-border-color: #27ae76; color: #07150f; font-weight: 700; }
+.card { background: #111c2e; border: 1px solid #243249; color: #e7edf7; border-radius: 16px; }
+.text-secondary { color: #91a0b5 !important; }
+.table { --bs-table-bg: transparent; --bs-table-color: #dce5f2; --bs-table-border-color: #29374c; }
+.badge-soft { background: rgba(84,214,160,.12); color: #68e2ad; }
